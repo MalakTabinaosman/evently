@@ -4,13 +4,14 @@ import 'package:evently_app/core/theme/app_colors.dart';
 import 'package:evently_app/core/utils/context_extention.dart';
 import 'package:evently_app/models/category.dart';
 import 'package:evently_app/models/event.dart';
+import 'package:evently_app/ui/event_details/widgets/custom_icon_button.dart';
 import 'package:evently_app/ui/event_managment/event_managment_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsx_plus/iconsx_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-/// Displays full details of an [Event] with Edit and Delete actions.
 class EventDetailsScreen extends StatelessWidget {
   static const String routeName = '/event-details';
 
@@ -62,51 +63,36 @@ class EventDetailsScreen extends StatelessWidget {
         leadingWidth: 64,
         leading: Padding(
           padding: const EdgeInsets.only(left: 16, top: 8, bottom: 8),
-          child: _buildAppBarAction(
-            context,
-            appColors: appColors,
-            onTap: () => Navigator.pop(context),
-            child: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 18,
-              color: context.colors.primary,
-            ),
+          child: CustomIconButton(
+            icon: Icons.arrow_back_ios_new_rounded,
+            onPressed: () => Navigator.pop(context),
           ),
         ),
         title: Text(
           'Event details',
           style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
-        actions: [
-          _buildAppBarAction(
-            context,
-            appColors: appColors,
-            onTap: () {
-              Navigator.pushNamed(
-                context,
-                EventManagementScreen.routeName,
-                arguments: event,
-              );
-            },
-            child: Icon(
-              Iconsax.edit_2_outline,
-              size: 20,
-              color: context.colors.primary,
-            ),
-          ),
-          const SizedBox(width: 8),
-          _buildAppBarAction(
-            context,
-            appColors: appColors,
-            onTap: () => _confirmAndDelete(context),
-            child: Icon(
-              Iconsax.trash_outline,
-              size: 20,
-              color: appColors.errorColor,
-            ),
-          ),
-          const SizedBox(width: 16),
-        ],
+        actions: FirebaseAuth.instance.currentUser?.uid == event.uid
+            ? [
+                CustomIconButton(
+                  icon: Iconsax.edit_2_outline,
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      EventManagementScreen.routeName,
+                      arguments: event,
+                    );
+                  },
+                ),
+                const SizedBox(width: 8),
+                CustomIconButton(
+                  icon: Iconsax.trash_outline,
+                  iconColor: appColors.errorColor,
+                  onPressed: () => _confirmAndDelete(context),
+                ),
+                const SizedBox(width: 16),
+              ]
+            : null,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -206,29 +192,6 @@ class EventDetailsScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildAppBarAction(
-    BuildContext context, {
-    required AppColors appColors,
-    required VoidCallback onTap,
-    required Widget child,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        width: 38,
-        height: 38,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: appColors.inputColor,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: appColors.strokeColor),
-        ),
-        child: child,
       ),
     );
   }

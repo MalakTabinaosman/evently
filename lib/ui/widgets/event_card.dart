@@ -5,7 +5,7 @@ import 'package:evently_app/core/utils/icons_extension.dart';
 import 'package:evently_app/core/utils/numbers_extension.dart';
 import 'package:evently_app/firebase/firebase_database.dart';
 import 'package:evently_app/models/event.dart';
-import 'package:evently_app/ui/event_details/event_details_screen.dart';
+import 'package:evently_app/ui/event_details/screens/event_details_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsx_plus/iconsx_plus.dart';

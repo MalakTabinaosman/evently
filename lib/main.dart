@@ -2,7 +2,7 @@
 import 'package:evently_app/core/config/app_config.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/models/event.dart';
-import 'package:evently_app/ui/event_details/event_details_screen.dart';
+import 'package:evently_app/ui/event_details/screens/event_details_screen.dart';
 import 'package:evently_app/ui/event_managment/event_managment_screen.dart';
 import 'package:evently_app/ui/forget_password/forget_password_screen.dart';
 import 'package:evently_app/ui/home/home_screen.dart';
