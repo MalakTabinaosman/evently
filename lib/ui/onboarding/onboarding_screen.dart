@@ -35,8 +35,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     Navigator.pushReplacementNamed(context, LoginScreen.routeName);
   }
 
-  void _nextPage() {
-    if (_currentIndex < OnboardingModel.onboardingPages.length - 1) {
+  void _nextPage(int totalPages) {
+    if (_currentIndex < totalPages - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -60,7 +60,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final provider = Provider.of<AppConfig>(context);
     final isDark = provider.themeMode == ThemeMode.dark;
     final appColors = isDark ? DarkAppColors() : LightAppColors();
-    final pages = OnboardingModel.onboardingPages;
+    final pages = OnboardingModel.getOnboardingPages(isDark);
     final currentPage = pages[_currentIndex];
     final isLastPage = _currentIndex == pages.length - 1;
 
@@ -98,6 +98,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               appColors,
               currentPage,
               isLastPage,
+              pages.length,
             ),
           ],
         ),
@@ -180,6 +181,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     AppColors appColors,
     OnboardingModel currentPage,
     bool isLastPage,
+    int totalPages,
   ) {
     return Container(
       width: double.infinity,
@@ -195,7 +197,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Center(
             child: SmoothPageIndicator(
               controller: _pageController,
-              count: OnboardingModel.onboardingPages.length,
+              count: totalPages,
               effect: ExpandingDotsEffect(
                 dotHeight: 7,
                 dotWidth: 7,
@@ -223,7 +225,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 20),
           FilledButton(
-            onPressed: _nextPage,
+            onPressed: () => _nextPage(totalPages),
             child: Text(isLastPage ? 'Get started' : 'Next'),
           ),
         ],

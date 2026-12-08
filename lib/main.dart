@@ -15,7 +15,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -60,7 +59,10 @@ class MyApp extends StatelessWidget {
           SignupScreen.routeName: (_) => SignupScreen(),
           HomeScreen.routeName: (_) => HomeScreen(),
           ForgetPasswordScreen.routeName: (_) => ForgetPasswordScreen(),
-          EventManagementScreen.routeName: (_) => EventManagementScreen(),
+          EventManagementScreen.routeName: (context) {
+            final event = ModalRoute.of(context)?.settings.arguments as Event?;
+            return EventManagementScreen(event: event);
+          },
           EventDetailsScreen.routeName: (context) {
             final event = ModalRoute.of(context)?.settings.arguments as Event;
             return EventDetailsScreen(event: event);

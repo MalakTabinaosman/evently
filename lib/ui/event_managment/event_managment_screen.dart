@@ -8,6 +8,7 @@ import 'package:evently_app/core/utils/widget_extension.dart';
 import 'package:evently_app/firebase/firebase_database.dart';
 import 'package:evently_app/models/category.dart';
 import 'package:evently_app/models/event.dart';
+import 'package:evently_app/ui/home/home_screen.dart';
 import 'package:evently_app/ui/widgets/custom_tab_bar_widget.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -16,8 +17,9 @@ import 'package:intl/intl.dart';
 
 class EventManagementScreen extends StatefulWidget {
   static const String routeName = "/event_management";
+  final Event? event;
 
-  const EventManagementScreen({super.key});
+  const EventManagementScreen({super.key, this.event});
 
   @override
   State<EventManagementScreen> createState() => _EventManagementScreenState();
@@ -34,16 +36,36 @@ class _EventManagementScreenState extends State<EventManagementScreen> {
   TimeOfDay? time;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.event != null) {
+      titleController.text = widget.event?.title ?? "";
+      descriptionController.text = widget.event?.description ?? "";
+      date = widget.event?.date;
+      time = widget.event?.timeOfDay;
+      final category = categoriesMap[widget.event?.category];
+      if (category != null) {
+        final categoryIndex = categories.indexOf(category);
+        if (categoryIndex != -1) {
+          selectedIndex = categoryIndex;
+        }
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     var validator = Validator();
     return Scaffold(
-      appBar: AppBar(title: Text("Add Event"), centerTitle: true),
+      appBar: AppBar(
+        title: Text("${widget.event == null ? "Add" : "Edit"} Event"),
+        centerTitle: true,
+      ),
       bottomNavigationBar: FilledButton(
         onPressed: () async {
           if (titleController.text.isEmpty) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text("Title is required")));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text("Title is required")));
             return;
           }
           if (descriptionController.text.isEmpty) {
@@ -53,45 +75,57 @@ class _EventManagementScreenState extends State<EventManagementScreen> {
             return;
           }
           if (date == null) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text("Date is required")));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text("Date is required")));
             return;
           }
           if (time == null) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text("Time is required")));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text("Time is required")));
             return;
           }
           DialogUtils dialogUtils = DialogUtils();
           dialogUtils.showActionDialog(
             context,
-            title: "Add Event",
-            message: "Are you sure you want to add event",
+            title: widget.event == null ? "Add Event" : "Update Event",
+            message:
+                "Are you sure you want to ${widget.event == null ? "add" : "update"} event",
             postActionTitle: "Yes",
             negativeActionTitle: "No",
             postAction: () async {
               context.showLoadingDialog();
               await Future.delayed(Duration(seconds: 2));
               final event = Event(
-                id: "event2",
+                id: widget.event == null ? "event2" : widget.event!.id,
                 uid: FirebaseAuth.instance.currentUser?.uid ?? "",
                 title: titleController.text,
                 description: descriptionController.text,
                 date: date!,
                 timeOfDay: time!,
-                category: categories[selectedIndex].id
+                category: categories[selectedIndex].id,
+                likes: widget.event?.likes ?? const [],
               );
-
-              await FirebaseDatabase().addEvent(event);
-              // ignore: use_build_context_synchronously
-              Navigator.pop(context);
-              Navigator.pop(context);
+              if (widget.event == null) {
+                await FirebaseDatabase().addEvent(event);
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  Navigator.pop(context);
+                }
+              } else {
+                await FirebaseDatabase().updateEvent(event);
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    HomeScreen.routeName,
+                    (route) => false,
+                  );
+                }
+              }
             },
           );
         },
-        child: Text("Create Event"),
+        child: Text("${widget.event == null ? "Create" : "Update"} Event"),
       ).allPadding(16),
       body: ListView(
         children: [
@@ -145,7 +179,9 @@ class _EventManagementScreenState extends State<EventManagementScreen> {
                 onPressed: () async {
                   var selectedDate = await showDatePicker(
                     context: context,
-                    firstDate: DateTime.now(),
+                    firstDate: date != null && date!.isBefore(DateTime.now())
+                        ? date!
+                        : DateTime.now(),
                     lastDate: DateTime.now().add(Duration(days: 400)),
                     initialDate: date,
                   );

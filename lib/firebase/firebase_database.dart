@@ -44,4 +44,9 @@ class FirebaseDatabase {
     var ref = getCollectionReference();
     await ref.doc(event.id).update(event.toFirestore());
   }
+
+  Future<void> deleteEvent(Event event) async {
+    var ref = getCollectionReference();
+    await ref.doc(event.id).delete();
+  }
 }

@@ -2,6 +2,7 @@ import 'package:evently_app/core/config/app_config.dart';
 import 'package:evently_app/core/l10n/app_localizations.dart';
 import 'package:evently_app/core/utils/validators.dart';
 import 'package:evently_app/firebase/auth_service.dart';
+import 'package:evently_app/ui/home/home_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsx_plus/iconsx_plus.dart';
@@ -183,7 +184,35 @@ class _SignupScreenState extends State<SignupScreen> {
                   ],
                 ),
                 OutlinedButton(
-                  onPressed: () {},
+                  onPressed: () async {
+                    try {
+                      setState(() {
+                        isLoading = true;
+                      });
+
+                      final user = await authService.signInWithGoogle();
+                      if (!context.mounted) return;
+
+                      if (user != null) {
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          HomeScreen.routeName,
+                          (route) => false,
+                        );
+                      }
+                    } catch (e) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text("Google Sign-In Error: $e")),
+                      );
+                    } finally {
+                      if (mounted) {
+                        setState(() {
+                          isLoading = false;
+                        });
+                      }
+                    }
+                  },
                   child: Row(
                     mainAxisAlignment: .center,
                     children: [

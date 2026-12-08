@@ -174,24 +174,26 @@ class _LoginScreenState extends State<LoginScreen> {
                         isLoading = true;
                       });
 
-                      await authService.signInWithGoogle(
-
-                        
-                      );
-
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        HomeScreen.routeName,
-                        (route) => false,
-                      );
+                      final user = await authService.signInWithGoogle();
+                      if (!context.mounted) return;
+                      if (user != null) {
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          HomeScreen.routeName,
+                          (route) => false,
+                        );
+                      }
                     } catch (e) {
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text("Google Sign-In Error: $e")),
                       );
                     } finally {
-                      setState(() {
-                        isLoading = false;
-                      });
+                      if (mounted) {
+                        setState(() {
+                          isLoading = false;
+                        });
+                      }
                     }
                   },
                   child: Row(

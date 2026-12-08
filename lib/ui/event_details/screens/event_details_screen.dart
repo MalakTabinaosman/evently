@@ -1,7 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:evently_app/core/config/app_config.dart';
 import 'package:evently_app/core/theme/app_colors.dart';
 import 'package:evently_app/core/utils/context_extention.dart';
+import 'package:evently_app/firebase/firebase_database.dart';
 import 'package:evently_app/models/category.dart';
 import 'package:evently_app/models/event.dart';
 import 'package:evently_app/ui/event_details/widgets/custom_icon_button.dart';
@@ -42,10 +42,7 @@ class EventDetailsScreen extends StatelessWidget {
     if (confirmed != true) return;
     if (event.id == null || event.id!.isEmpty) return;
 
-    await FirebaseFirestore.instance
-        .collection('events')
-        .doc(event.id)
-        .delete();
+    await FirebaseDatabase().deleteEvent(event);
 
     if (!context.mounted) return;
     Navigator.pop(context);
@@ -56,7 +53,7 @@ class EventDetailsScreen extends StatelessWidget {
     final provider = Provider.of<AppConfig>(context);
     final isDark = provider.isDarkMode;
     final appColors = isDark ? DarkAppColors() : LightAppColors();
-    final categoryImage = categoriesMap[event.category]?.image ?? 'Meeting';
+    final categoryImage = categoriesMap[event.category]?.image ?? '';
 
     return Scaffold(
       appBar: AppBar(

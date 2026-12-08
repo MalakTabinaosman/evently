@@ -3,7 +3,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
   final FirebaseAuth firebaseAuth = FirebaseAuth.instance;
-  
+
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
 
   Future<User?> createAccountWithEmailAndPassword(
@@ -30,24 +30,21 @@ class AuthService {
     return firebaseAuth.currentUser;
   }
 
-  Future<User?> signInWithGoogle() async {
-    try {
-      await _googleSignIn.initialize();
+  Future<UserCredential> signInWithGoogle() async {
+    await _googleSignIn.initialize();
 
-      final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
+    // Trigger the authentication flow
+    final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
 
-      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+    // Obtain the auth details from the request
+    final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 
-      final credential = GoogleAuthProvider.credential(
-        idToken: googleAuth.idToken,
-      );
+    // Create a new credential
+    final credential = GoogleAuthProvider.credential(
+      idToken: googleAuth.idToken,
+    );
 
-      final UserCredential userCredential = await firebaseAuth.signInWithCredential(credential);
-      return userCredential.user;
-      
-    } catch (e) {
-      print("Google Sign-In Error: $e");
-      return null;
-    }
+    // Once signed in, return the UserCredential
+    return await firebaseAuth.signInWithCredential(credential);
   }
 }
